@@ -37,6 +37,12 @@ export type Rota =
   | { tela: 'perfil' }
   | { tela: 'conta' };
 
+export const ROTA_DEMO_GRAFO = '/demo/integracoes';
+
+export function ehRotaDemoGrafo(pathname: string, flag: string | undefined): boolean {
+  return flag === '1' && pathname.replace(/\/$/, '') === ROTA_DEMO_GRAFO;
+}
+
 const VISOES: VisaoHub[] = ['lista', 'board', 'grafo'];
 
 function normalizarVisao(valor: string | null, fallback: VisaoHub = 'lista'): VisaoHub {
