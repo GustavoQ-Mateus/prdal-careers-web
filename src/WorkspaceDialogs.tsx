@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { textoDoErro } from './textos-usuario';
 
 const TIPOS: TipoAcaoOportunidade[] = [
   'REVISAR_VAGA',
@@ -66,7 +67,7 @@ export function AcaoDialog({
       onOpenChange(false);
       onCriada();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
       setEnviando(false);
     }
   }

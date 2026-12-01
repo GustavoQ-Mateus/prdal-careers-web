@@ -28,6 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { textoDoErro } from './textos-usuario';
 
 const VAZIO: PerfilTela = {
   nome: '',
@@ -122,7 +123,7 @@ export function PerfilForm() {
       .then((resultado) => {
         if (resultado) aplicarPerfil(resultado);
       })
-      .catch((causa) => setErro((causa as Error).message));
+      .catch((causa) => setErro(textoDoErro(causa)));
     getPreferencias()
       .then((preferencias) => setFuso(preferencias.fusoHorario))
       .catch(() => {});
@@ -179,7 +180,7 @@ export function PerfilForm() {
       setDesatualizado(true);
       setMensagem(`${sucesso} O índice de conhecimento pode estar desatualizado.`);
     } catch (causa) {
-      setErro((causa as Error).message);
+      setErro(textoDoErro(causa));
     } finally {
       setSalvando(false);
     }
@@ -258,7 +259,7 @@ export function PerfilForm() {
       setSnapshot(null);
       setMensagem('Fuso horário atualizado.');
     } catch (causa) {
-      setErro((causa as Error).message);
+      setErro(textoDoErro(causa));
     } finally {
       setSalvando(false);
     }
@@ -272,7 +273,7 @@ export function PerfilForm() {
       setDesatualizado(false);
       setMensagem('Reindexação iniciada.');
     } catch (causa) {
-      setErro((causa as Error).message);
+      setErro(textoDoErro(causa));
     } finally {
       setReindexando(false);
     }

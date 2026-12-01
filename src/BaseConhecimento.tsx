@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { textoDoErro } from './textos-usuario';
 
 function Linha({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) {
   return (
@@ -59,7 +60,7 @@ export function BaseConhecimento() {
         }
       } catch (err) {
         if (timer.current) clearInterval(timer.current);
-        setErro((err as Error).message);
+        setErro(textoDoErro(err));
       }
     }, 1000);
   }
@@ -103,15 +104,15 @@ export function BaseConhecimento() {
             className="mt-3 rounded-control border border-score-warn/40 bg-ground px-3 py-2 text-[13px] text-score-warn"
             role="status"
           >
-            {statusErro} O que já foi indexado continua valendo para a geração.
+            {statusErro} Os documentos que você já enviou continuam valendo para a geração.
           </p>
         )}
         <dl className="mt-3 divide-y divide-line border-t border-line">
-          <Linha rotulo="Documentos indexados" valor={status?.documentos ?? '--'} />
-          <Linha rotulo="Última indexação" valor={status ? fmtData(status.ultimaIndexacao) : '--'} />
-          <Linha rotulo="Estado do serviço" valor={estadoServico} />
+          <Linha rotulo="Documentos enviados" valor={status?.documentos ?? '--'} />
+          <Linha rotulo="Último envio processado" valor={status ? fmtData(status.ultimaIndexacao) : '--'} />
+          <Linha rotulo="Situação" valor={estadoServico} />
           {processando && lote && (
-            <Linha rotulo="Lote atual" valor={`${lote.processados}/${lote.total}`} />
+            <Linha rotulo="Envio atual" valor={`${lote.processados}/${lote.total}`} />
           )}
         </dl>
       </section>
@@ -189,7 +190,7 @@ export function BaseConhecimento() {
 
             {processando && lote && (
               <p className="text-[13px] text-muted" role="status">
-                Lote {lote.processados}/{lote.total} {lote.status.toLowerCase()}.
+                Processando {lote.processados} de {lote.total} documentos.
               </p>
             )}
             {erro && (

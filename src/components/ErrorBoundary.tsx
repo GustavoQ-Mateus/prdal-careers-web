@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 
-function Fallback({ erro, onTentar }: { erro: Error; onTentar: () => void }) {
+function Fallback({ onTentar }: { onTentar: () => void }) {
   return (
     <div className="flex min-h-[60vh] items-center px-6 py-16 nav:px-8">
       <div className="w-full max-w-md">
@@ -13,10 +13,6 @@ function Fallback({ erro, onTentar }: { erro: Error; onTentar: () => void }) {
         <div className="mt-5">
           <Button onClick={onTentar}>Tentar de novo</Button>
         </div>
-        <details className="mt-6">
-          <summary className="cursor-pointer text-[12px] text-faint">Detalhe técnico</summary>
-          <p className="mt-2 break-words font-mono text-[11px] text-faint">{erro.message}</p>
-        </details>
       </div>
     </div>
   );
@@ -46,7 +42,6 @@ export class ErrorBoundary extends Component<
     if (this.state.erro) {
       return (
         <Fallback
-          erro={this.state.erro}
           onTentar={() => {
             this.setState({ erro: null });
             this.props.onReset?.();

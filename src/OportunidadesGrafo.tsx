@@ -8,6 +8,7 @@ import type { Selecao } from './hubTipos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { textoDoErro } from './textos-usuario';
 
 function cor(nome: string, fallback: string) {
   const valor = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
@@ -148,7 +149,7 @@ export function OportunidadesGrafo({
   useEffect(() => {
     getPipelineGrafo(filtros)
       .then(setDados)
-      .catch((err) => onErro((err as Error).message));
+      .catch((err) => onErro(textoDoErro(err)));
   }, [JSON.stringify(filtros)]);
 
   const filtrados = useMemo(() => {

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { textoDoErro } from './textos-usuario';
 
 function ListaAts({ titulo, itens }: { titulo: string; itens: string[] }) {
   return (
@@ -76,7 +77,7 @@ export function CurriculoView({
         setMarkdown(c.markdown);
         setRotulo(c.rotulo);
       })
-      .catch((err) => setErro((err as Error).message));
+      .catch((err) => setErro(textoDoErro(err)));
   }, [id]);
 
   async function salvar() {
@@ -89,7 +90,7 @@ export function CurriculoView({
       setRotulo(atualizado.rotulo);
       setEditando(false);
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     } finally {
       setSalvando(false);
     }

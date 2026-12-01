@@ -22,6 +22,7 @@ import type { Selecao } from './hubTipos';
 import { fmtData } from './ui';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
+import { textoDoErro } from './textos-usuario';
 
 function selecaoDe(item: PipelineItem): Selecao {
   return {
@@ -58,7 +59,7 @@ export function OportunidadesBoard({
   function carregar() {
     getPipeline(filtros)
       .then(setItens)
-      .catch((err) => onErro((err as Error).message));
+      .catch((err) => onErro(textoDoErro(err)));
   }
 
   useEffect(carregar, [JSON.stringify(filtros)]);
@@ -82,7 +83,7 @@ export function OportunidadesBoard({
       onStatus(`${item.titulo} movida para ${ROTULO_ETAPA[etapaDestino]}`);
       carregar();
     } catch (err) {
-      onErro((err as Error).message);
+      onErro(textoDoErro(err));
       carregar();
     }
   }

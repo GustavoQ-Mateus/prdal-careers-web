@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { textoDoErro } from './textos-usuario';
 
 export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: string | null) => void }) {
   const [conta, setConta] = useState<ContaResposta | null>(null);
@@ -30,7 +31,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
         setConta(dados);
         onExclusaoAlterada(dados.exclusaoAgendadaPara);
       }
-    }).catch((falha) => { if (ativo) setErro((falha as Error).message); });
+    }).catch((falha) => { if (ativo) setErro(textoDoErro(falha)); });
     return () => { ativo = false; };
   }, []);
 
@@ -45,7 +46,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
         setExportacao(dados);
         if (estadoExportacao(dados.status).consultar) timer = window.setTimeout(consultar, 3000);
       } catch (falha) {
-        if (ativo) setErroExportacao((falha as Error).message);
+        if (ativo) setErroExportacao(textoDoErro(falha));
       }
     }
     void consultar();
@@ -61,7 +62,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
       else await aceitarConsentimento();
       setConta(await getConta());
     } catch (falha) {
-      setErro((falha as Error).message);
+      setErro(textoDoErro(falha));
     } finally {
       setOcupado(false);
     }
@@ -75,7 +76,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
       const resposta = await iniciarExportacaoConta();
       setJobId(resposta.jobId);
     } catch (falha) {
-      setErroExportacao((falha as Error).message);
+      setErroExportacao(textoDoErro(falha));
     } finally {
       setOcupado(false);
     }
@@ -97,7 +98,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
       link.rel = 'noopener noreferrer';
       link.click();
     } catch (falha) {
-      setErroExportacao((falha as Error).message);
+      setErroExportacao(textoDoErro(falha));
     } finally {
       setOcupado(false);
     }
@@ -114,7 +115,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
       setSenha('');
     } catch (falha) {
       setErroSenha(destinoErroConta(falha, 'exclusao') === 'dialogo'
-        ? 'Senha incorreta. Tente novamente.' : (falha as Error).message);
+        ? 'Senha incorreta. Tente novamente.' : textoDoErro(falha));
     } finally {
       setOcupado(false);
     }
@@ -128,7 +129,7 @@ export function Conta({ onExclusaoAlterada }: { onExclusaoAlterada: (data: strin
       setConta((atual) => atual && { ...atual, exclusaoAgendadaPara: null });
       onExclusaoAlterada(null);
     } catch (falha) {
-      setErro((falha as Error).message);
+      setErro(textoDoErro(falha));
     } finally {
       setOcupado(false);
     }

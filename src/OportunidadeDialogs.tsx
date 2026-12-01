@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
+import { textoDoErro } from './textos-usuario';
 
 const PRIORIDADES: PrioridadeOportunidade[] = ['ALTA', 'MEDIA', 'BAIXA'];
 
@@ -78,7 +79,7 @@ export function RegistrarDialog({
       onOpenChange(false);
       onCriada(criada.id);
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
       setEnviando(false);
     }
   }
@@ -94,7 +95,7 @@ export function RegistrarDialog({
           onImportou();
         }
       } catch (err) {
-        setErro((err as Error).message);
+        setErro(textoDoErro(err));
         if (timer.current) clearInterval(timer.current);
       }
     }, 1000);
@@ -112,7 +113,7 @@ export function RegistrarDialog({
       const { loteId } = await importarOportunidades(itens);
       acompanhar(loteId);
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
       setEnviando(false);
     }
   }
@@ -196,7 +197,7 @@ export function RegistrarDialog({
             </div>
             {lote && (
               <div className="rounded-control border border-line bg-canvas px-3 py-2 text-[13px] text-muted" role="status">
-                Lote {lote.status}: {lote.processados} de {lote.total}
+                Importando {lote.processados} de {lote.total} vagas
               </div>
             )}
             <DialogFooter>
@@ -253,7 +254,7 @@ export function EditarDialog({
       onOpenChange(false);
       onSalvo();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
       setEnviando(false);
     }
   }
@@ -266,7 +267,7 @@ export function EditarDialog({
       onOpenChange(false);
       onSalvo();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
       setEnviando(false);
     }
   }
@@ -279,7 +280,7 @@ export function EditarDialog({
       onOpenChange(false);
       onAbrir(vaga.id);
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
       setEnviando(false);
     }
   }
