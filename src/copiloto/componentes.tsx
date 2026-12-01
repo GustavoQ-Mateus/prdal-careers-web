@@ -573,6 +573,8 @@ export function CartaoEntrega({ item }: { item: Extract<Item, { tipo: 'entrega' 
   );
 }
 
+const CODIGOS_TURNO_RECUSADO = new Set(['turno_em_andamento', 'ai_service_indisponivel']);
+
 export function CartaoErro({
   item,
   onRepetir,
@@ -584,6 +586,7 @@ export function CartaoErro({
   bloqueado: boolean;
   onAbrirConta: () => void;
 }) {
+  const recusado = CODIGOS_TURNO_RECUSADO.has(item.codigo ?? '');
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-score-bad/40 bg-ground px-4 py-3 motion-safe:animate-in motion-safe:fade-in">
       <div className="flex items-start gap-2">
@@ -592,10 +595,10 @@ export function CartaoErro({
           <p className="text-[14px] text-ink">{textoErroCopiloto(item.codigo, item.escopo)}</p>
           {item.codigo === 'consentimento_pendente'
             ? <button type="button" className="text-[13px] font-medium text-accent hover:underline" onClick={onAbrirConta}>Ir para Conta</button>
-            : <p className="text-[12px] text-muted">Sua conversa está salva.</p>}
+            : !recusado && <p className="text-[12px] text-muted">Sua conversa está salva.</p>}
         </div>
       </div>
-      {item.codigo !== 'consentimento_pendente' && <Button variant="secondary" size="sm" disabled={bloqueado} onClick={onRepetir}>
+      {item.codigo !== 'consentimento_pendente' && !recusado && <Button variant="secondary" size="sm" disabled={bloqueado} onClick={onRepetir}>
         <RotateCcw /> Tentar de novo
       </Button>}
     </div>

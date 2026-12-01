@@ -78,3 +78,29 @@ test('confirmação genérica executa até o retorno da ferramenta', () => {
   estado = evento(estado, 'tool_resultado', retorno('n', 'registrar_nota', { id: 'nota-1' }));
   assert.equal(estado.itens[0].execucao, 'ok');
 });
+
+test('mensagem enviada durante outro turno volta para o campo e mostra aviso humano', () => {
+  let estado = reducer(inicial(), { t: 'inicioTurno', envio: { mensagem: 'e a segunda vaga?' } });
+  estado = evento(estado, 'conversa', { conversaId: 'c1' });
+
+  estado = evento(estado, 'erro', { escopo: 'turno_em_andamento', mensagem: 'texto do servidor', recuperavel: true });
+  estado = evento(estado, 'fim_turno', { motivo: 'turno_em_andamento', conversaId: 'c1' });
+
+  assert.equal(estado.rascunhoPendente, 'e a segunda vaga?');
+  assert.equal(estado.itens.some((item) => item.tipo === 'usuario'), false);
+  assert.equal(estado.itens.at(-1).codigo, 'turno_em_andamento');
+  assert.equal(estado.estado, 'ocioso');
+  assert.equal(estado.streaming, false);
+});
+
+test('copiloto sem prontidao devolve a mensagem ao campo sem marcar erro de turno', () => {
+  const estado = reducer(
+    reducer(inicial(), { t: 'inicioTurno', envio: { mensagem: 'analise a vaga' } }),
+    { t: 'turnoRecusado', codigo: 'ai_service_indisponivel', mensagem: 'analise a vaga' },
+  );
+
+  assert.equal(estado.rascunhoPendente, 'analise a vaga');
+  assert.equal(estado.itens.some((item) => item.tipo === 'usuario'), false);
+  assert.equal(estado.itens.at(-1).codigo, 'ai_service_indisponivel');
+  assert.equal(estado.estado, 'ocioso');
+});
