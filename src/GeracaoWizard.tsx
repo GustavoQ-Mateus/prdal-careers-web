@@ -123,6 +123,16 @@ export function GeracaoWizard({
 
   const gerando = !!jobId;
 
+  async function baixar(url: string, nome: string) {
+    setErro(null);
+    try {
+      await baixarArquivo(url, nome);
+    } catch (err) {
+      console.error('[geracao] falha ao baixar', err);
+      setErro({ titulo: 'Não foi possível baixar o currículo', detalhe: textoDoErro(err) });
+    }
+  }
+
   async function iniciar() {
     setErro(null);
     try {
@@ -307,7 +317,7 @@ export function GeracaoWizard({
                 {curriculo.downloadDocxUrl ? (
                   <Button
                     variant="secondary"
-                    onClick={() => void baixarArquivo(curriculo.downloadDocxUrl!, `${curriculo.rotulo}.docx`)}
+                    onClick={() => void baixar(curriculo.downloadDocxUrl!, `${curriculo.rotulo}.docx`)}
                   >
                     Baixar .docx
                   </Button>
@@ -317,7 +327,7 @@ export function GeracaoWizard({
                 {curriculo.downloadPdfUrl ? (
                   <Button
                     variant="secondary"
-                    onClick={() => void baixarArquivo(curriculo.downloadPdfUrl!, `${curriculo.rotulo}.pdf`)}
+                    onClick={() => void baixar(curriculo.downloadPdfUrl!, `${curriculo.rotulo}.pdf`)}
                   >
                     Baixar .pdf
                   </Button>

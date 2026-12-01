@@ -147,6 +147,7 @@ const VAZAMENTOS_NA_TELA = [
   [/\{[^}]*\.erro\s*\?\?/, 'erro cru do servidor'],
   [/\b(RAG|LLM)\b[^'"`]*['"`<]/, 'sigla técnica em texto'],
   [/retorno t[eé]cnico|Detalhe t[eé]cnico/i, 'detalhe técnico na tela'],
+  [/void baixarArquivo\(/, 'download sem tratar a falha'],
 ];
 
 test('as telas não renderizam JSON, mensagem crua nem detalhe técnico', () => {
@@ -164,4 +165,16 @@ test('as telas não renderizam JSON, mensagem crua nem detalhe técnico', () => 
     );
 
   assert.deepEqual(achados, []);
+});
+
+test('servico de IA ou de documentos fora vira frase propria em qualquer tela, e a do copiloto fala do campo', () => {
+  avisosCapturados();
+  const semIa = new ErroRespostaApi({ erro: { codigo: 'ai_service_indisponivel', mensagem: 'x' } }, 503);
+  const semDocumentos = new ErroRespostaApi({ erro: { codigo: 'doc_service_indisponivel', mensagem: 'x' } }, 503);
+
+  assert.equal(textoDoErro(semIa), TEXTOS_ERRO.ai_service_indisponivel);
+  assert.match(textoDoErro(semDocumentos), /baixar de novo/);
+  assert.match(textoErroCopiloto('ai_service_indisponivel', 'interno'), /campo abaixo/);
+  assert.match(textoErroCopiloto('turno_em_andamento', 'turno_em_andamento'), /campo abaixo/);
+  assert.doesNotMatch(TEXTOS_ERRO.ai_service_indisponivel, /campo/);
 });
