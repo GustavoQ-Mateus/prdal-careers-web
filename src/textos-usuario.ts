@@ -22,7 +22,8 @@ export const TEXTOS_ERRO: Record<string, string> = {
   origem_recusada: 'Não foi possível concluir por segurança. Atualize a página e tente de novo.',
   consentimento_pendente: 'Para usar o copiloto, aceite o envio de dados na sua conta.',
   senha_incorreta: 'Senha incorreta. Tente novamente.',
-  turno_em_andamento: 'O copiloto ainda está respondendo. Aguarde e tente de novo.',
+  turno_em_andamento: 'Ainda estou terminando a resposta anterior, já te respondo. Sua mensagem continua no campo abaixo.',
+  ai_service_indisponivel: 'O copiloto está se preparando. Sua mensagem continua no campo abaixo, envie de novo em instantes.',
   sem_conexao: TEXTO_SEM_CONEXAO,
 };
 

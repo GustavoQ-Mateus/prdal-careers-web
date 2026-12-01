@@ -42,9 +42,13 @@ type Acao =
   | { t: 'previewCurriculo'; jobId: string; curriculo: Curriculo }
   | { t: 'abortado' }
   | { t: 'consentimentoPendente'; mensagem?: string }
+  | { t: 'turnoRecusado'; codigo: string; mensagem?: string }
   | { t: 'modo'; modo: ModoCopiloto }
   | { t: 'abrirHistorico'; conversa: ConversaCopilotoDetalhe }
   | { t: 'nova' };
+
+export const ESCOPO_TURNO_EM_ANDAMENTO = 'turno_em_andamento';
+export const CODIGO_COPILOTO_INDISPONIVEL = 'ai_service_indisponivel';
 
 let contador = 0;
 const novoId = () => `i${Date.now().toString(36)}${(contador++).toString(36)}`;
@@ -525,7 +529,12 @@ export function reducer(estado: Estado, acao: Acao): Estado {
       };
     }
     case 'evento':
+      if (acao.ev.evento === 'erro' && acao.ev.data.escopo === ESCOPO_TURNO_EM_ANDAMENTO) {
+        return recusarTurno(estado, ESCOPO_TURNO_EM_ANDAMENTO, ultimaMensagemDoUsuario(estado.itens));
+      }
       return aplicarEvento(estado, acao.ev);
+    case 'turnoRecusado':
+      return recusarTurno(estado, acao.codigo, acao.mensagem);
     case 'atualizarGeracao': {
       if (estado.itens.some((item) => item.tipo === 'operacao' && item.fase === 2 && item.jobId === acao.jobId)) {
         return { ...estado, itens: atualizarJob(estado.itens, acao.jobId, acao.geracao) };
@@ -725,6 +734,11 @@ export function useCopiloto(oportunidadeId?: string) {
         dispatch({ t: 'consentimentoPendente', mensagem: envio.mensagem });
         return;
       }
+      if (!ctrl.signal.aborted && copilotoIndisponivel(err)) {
+        console.warn('[copiloto] servico de IA sem prontidao', err);
+        dispatch({ t: 'turnoRecusado', codigo: CODIGO_COPILOTO_INDISPONIVEL, mensagem: envio.mensagem });
+        return;
+      }
       const conversa = ctrl.signal.aborted
         ? null
         : await reidratarAposQueda(err, refEstado.current.conversaId, buscarConversaCopiloto);
@@ -836,4 +850,26 @@ export function useCopiloto(oportunidadeId?: string) {
       dispatch({ t: 'nova' });
     },
   };
+}
+
+function ultimaMensagemDoUsuario(itens: Item[]): string | undefined {
+  const ultimo = itens.at(-1);
+  return ultimo?.tipo === 'usuario' ? ultimo.texto : undefined;
+}
+
+function recusarTurno(estado: Estado, codigo: string, mensagem?: string): Estado {
+  const itens = encerrarVivos(estado.itens);
+  if (mensagem && itens.at(-1)?.tipo === 'usuario') itens.pop();
+  return {
+    ...estado,
+    itens: [...itens, { tipo: 'erro', id: novoId(), escopo: codigo, mensagem: '', codigo }],
+    rascunhoPendente: mensagem,
+    streaming: false,
+    estado: 'ocioso',
+  };
+}
+
+function copilotoIndisponivel(erro: unknown): boolean {
+  const { codigo, status } = (erro ?? {}) as { codigo?: unknown; status?: unknown };
+  return codigo === CODIGO_COPILOTO_INDISPONIVEL || status === 503;
 }
