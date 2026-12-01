@@ -24,6 +24,8 @@ export const TEXTOS_ERRO: Record<string, string> = {
   senha_incorreta: 'Senha incorreta. Tente novamente.',
   turno_em_andamento: 'Ainda estou terminando a resposta anterior. Tente de novo em instantes.',
   ai_service_indisponivel: 'A análise e a montagem de currículos estão indisponíveis por um momento. Tente de novo em instantes.',
+  oportunidade_nao_encontrada: 'Não encontramos essa vaga. Ela pode ter sido arquivada ou removida. Abra a lista de oportunidades e escolha outra.',
+  palavras_chave_pendentes: 'Não encontramos palavras-chave nesta vaga. Edite a descrição, colando o texto completo da vaga, e salve para lermos de novo.',
   doc_service_indisponivel: 'Não conseguimos preparar o arquivo agora. Tente baixar de novo em instantes.',
   sem_conexao: TEXTO_SEM_CONEXAO,
 };

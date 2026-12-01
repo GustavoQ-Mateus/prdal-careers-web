@@ -178,3 +178,13 @@ test('servico de IA ou de documentos fora vira frase propria em qualquer tela, e
   assert.match(textoErroCopiloto('turno_em_andamento', 'turno_em_andamento'), /campo abaixo/);
   assert.doesNotMatch(TEXTOS_ERRO.ai_service_indisponivel, /campo/);
 });
+
+test('vaga inexistente e vaga sem palavras-chave dizem o que fazer', () => {
+  avisosCapturados();
+  const semVaga = new ErroRespostaApi({ erro: { codigo: 'oportunidade_nao_encontrada', mensagem: 'x' } }, 404);
+  const semPalavras = new ErroRespostaApi({ erro: { codigo: 'palavras_chave_pendentes', mensagem: 'x' } }, 400);
+
+  assert.match(textoDoErro(semVaga), /escolha outra/);
+  assert.match(textoDoErro(semPalavras), /Edite a descrição/);
+  assert.match(textoErroCopiloto('oportunidade_nao_encontrada', 'interno'), /escolha outra/);
+});
