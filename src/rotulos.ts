@@ -44,12 +44,12 @@ export const ROTULO_ACAO: Record<TipoAcaoOportunidade, string> = {
 };
 
 export const ROTULO_GERACAO: Record<StatusGeracaoCurriculo, string> = {
-  PENDENTE: 'Na fila',
+  PENDENTE: 'Aguardando a vez',
   ANALISANDO: 'Analisando vaga e contexto',
   GERANDO: 'Gerando currículo',
   VALIDANDO: 'Validando score ATS',
   CONCLUIDA: 'Concluída',
-  ERRO: 'Erro',
+  ERRO: 'Não concluída',
 };
 
 export const COLUNAS_KANBAN: EtapaPipeline[] = [
