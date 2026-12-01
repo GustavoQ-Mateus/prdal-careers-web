@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { textoDoErro } from './textos-usuario';
 
 const OportunidadesBoard = lazy(() =>
   import('./OportunidadesBoard').then((m) => ({ default: m.OportunidadesBoard })),
@@ -138,7 +139,7 @@ export function Oportunidades({
       offset: String(offset),
     })
       .then(setPagina)
-      .catch((err) => setErro((err as Error).message));
+      .catch((err) => setErro(textoDoErro(err)));
   }
 
   useEffect(() => {
@@ -161,7 +162,7 @@ export function Oportunidades({
         if (ativo) setPagina(resposta);
       })
       .catch((err) => {
-        if (ativo) setErro((err as Error).message);
+        if (ativo) setErro(textoDoErro(err));
       });
     return () => {
       ativo = false;
@@ -174,7 +175,7 @@ export function Oportunidades({
       const vaga = await ativarEntrada(id);
       onAbrir(vaga.id);
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 

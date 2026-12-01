@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
+import { textoDoErro } from './textos-usuario';
 
 function diffFaltando(base: string[], outro: string[]): string[] {
   const set = new Set(outro);
@@ -139,7 +140,7 @@ export function VagaVersoes({
   useEffect(() => {
     listarCurriculos(vagaId)
       .then(setVersoes)
-      .catch((err) => setErro((err as Error).message));
+      .catch((err) => setErro(textoDoErro(err)));
   }, [vagaId]);
 
   const podeComparar = useMemo(() => (versoes?.length ?? 0) >= 2, [versoes]);

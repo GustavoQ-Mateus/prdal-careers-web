@@ -6,9 +6,7 @@ import {
   Copy,
   CopyCheck,
   Download,
-  Eye,
   Loader2,
-  PenLine,
   RotateCcw,
   Square,
   TriangleAlert,
@@ -34,10 +32,19 @@ import {
   rotuloEntrega,
   rotuloTool,
   resumirResultado,
+  rotuloStatusGeracao,
   type EstadoCopiloto,
   type Item,
 } from './tipos';
 import { scoresAts, type ScoreAts } from './visualizacao';
+import {
+  TEXTO_RESULTADO_PARCIAL,
+  rotuloCampo,
+  textoAndamento,
+  textoDoErro,
+  textoErroCopiloto,
+  textoFalhaPasso,
+} from '../textos-usuario';
 
 export function ModoToggle({
   modo,
@@ -125,13 +132,7 @@ export function PensandoIndicador() {
   );
 }
 
-function IconeEfeito({ efeito }: { efeito: 'leitura' | 'escrita' }) {
-  const Icon = efeito === 'escrita' ? PenLine : Eye;
-  return <Icon className="size-3.5" />;
-}
-
 export function PassoTrilha({ item, ligado }: { item: Extract<Item, { tipo: 'passo' }>; ligado: boolean }) {
-  const [aberto, setAberto] = useState(false);
   const executando = item.status === 'executando';
   const falhou = item.status === 'erro';
   const degradacao = item.status === 'ok' ? degradacaoResultado(item.resultado) : null;
@@ -152,21 +153,11 @@ export function PassoTrilha({ item, ligado }: { item: Extract<Item, { tipo: 'pas
               : 'border-line-strong text-muted',
         )}
       >
-        {executando ? <Loader2 className="size-3.5 animate-spin" /> : <IconeEfeito efeito={item.efeito} />}
+        {executando ? <Loader2 className="size-3.5 animate-spin" /> : falhou ? <TriangleAlert className="size-3.5" /> : <Check className="size-3.5" />}
       </span>
 
       <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-[14px] font-medium text-ink">{rotuloTool(item.tool)}</span>
-        <span
-          className={cn(
-            'rounded-full border px-1.5 py-px text-[11px] font-medium',
-            item.efeito === 'escrita'
-              ? 'border-line-strong text-muted'
-              : 'border-line text-faint',
-          )}
-        >
-          {item.efeito}
-        </span>
+        <span className="text-[14px] font-medium text-ink">{executando ? textoAndamento(item.tool) : rotuloTool(item.tool)}</span>
         {item.status === 'ok' && (
           <span className="inline-flex items-center gap-1 text-[13px] text-muted">
             <Check className="size-3.5 text-score-good" />
@@ -174,12 +165,12 @@ export function PassoTrilha({ item, ligado }: { item: Extract<Item, { tipo: 'pas
           </span>
         )}
         {executando && statusGeracao && (
-          <span className="text-[13px] text-muted">Status {statusGeracao}</span>
+          <span className="text-[13px] text-muted">{rotuloStatusGeracao(statusGeracao)}</span>
         )}
         {falhou && (
           <span className="inline-flex items-center gap-1 text-[13px] text-score-bad">
             <TriangleAlert className="size-3.5" />
-            {item.erro ?? 'falha na execução'}
+            {textoFalhaPasso(item.tool)}
           </span>
         )}
       </div>
@@ -187,26 +178,10 @@ export function PassoTrilha({ item, ligado }: { item: Extract<Item, { tipo: 'pas
       {degradacao && (
         <div className="mt-2 flex items-start gap-1.5 rounded-control border border-score-warn/40 bg-ground px-2.5 py-2 text-[12px] leading-relaxed text-score-warn">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-          <span>{degradacao}</span>
+          <span>{TEXTO_RESULTADO_PARCIAL}</span>
         </div>
       )}
 
-      {item.status === 'ok' && item.resultado != null && (
-        <div className="mt-1">
-          <button
-            onClick={() => setAberto((v) => !v)}
-            className="inline-flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <ChevronDown className={cn('size-3.5 transition-transform', aberto && 'rotate-180')} />
-            {aberto ? 'Ocultar retorno' : 'Ver retorno'}
-          </button>
-          {aberto && (
-            <pre className="mt-1.5 max-h-64 overflow-auto rounded-control border border-line bg-canvas p-3 font-mono text-[12px] leading-relaxed text-ink-2">
-              {JSON.stringify(item.resultado, null, 2)}
-            </pre>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -225,7 +200,7 @@ const ROTULOS_ETAPA_ATS: Record<Extract<Item, { tipo: 'operacao' }>['etapa'], st
   etapa2: 'Etapa 2 - Reescrita otimizada',
   etapa3: 'Etapa 3 - ATS pós-geração',
   concluida: 'Etapa 3 - ATS pós-geração',
-  erro: 'Não foi possível concluir o pipeline ATS',
+  erro: 'Não foi possível terminar o seu currículo',
 };
 
 const ETAPAS_LEGADAS = [
@@ -258,7 +233,6 @@ const INDICE_ETAPA: Record<Extract<Item, { tipo: 'operacao' }>['etapa'], number>
 };
 
 export function OperacaoCorrente({ item }: { item: Extract<Item, { tipo: 'operacao' }> }) {
-  const [aberto, setAberto] = useState(false);
   if (item.fase) return <OperacaoPorFase item={item} />;
   const ativa = !['aguardando_etapa2', 'concluida', 'erro'].includes(item.etapa);
   const falhou = item.etapa === 'erro';
@@ -289,8 +263,7 @@ export function OperacaoCorrente({ item }: { item: Extract<Item, { tipo: 'operac
         <div className="min-w-0">
           <p className="text-[14px] font-medium text-ink">{ROTULOS_ETAPA_ATS[item.etapa]}</p>
           <p className="text-[12px] text-muted">
-            {ultimo ? rotuloTool(ultimo.tool) : 'Preparando operação'}
-            {item.jobId && <span className="text-faint"> · acompanhamento por job</span>}
+            {falhou && ultimo ? textoFalhaPasso(ultimo.tool) : ultimo ? textoAndamento(ultimo.tool) : 'Preparando tudo'}
           </p>
         </div>
       </div>
@@ -317,33 +290,11 @@ export function OperacaoCorrente({ item }: { item: Extract<Item, { tipo: 'operac
       </ol>
       {analiseEtapa1 && scoresEtapa1 && <ResultadoEtapa1 analise={analiseEtapa1} scores={scoresEtapa1} />}
       {scoresFinais && <GraficoScoreAts scores={scoresFinais} />}
-      <button
-        type="button"
-        onClick={() => setAberto((valor) => !valor)}
-        className="mt-3 inline-flex items-center gap-1 text-[12px] text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        <ChevronDown className={cn('size-3.5 transition-transform', aberto && 'rotate-180')} />
-        {aberto ? 'Ocultar retorno técnico' : 'Ver retorno técnico'}
-      </button>
-      {aberto && (
-        <div className="mt-2 space-y-2">
-          {item.passos.map((passo) => (
-            <div key={passo.callId} className="rounded-control border border-line bg-canvas px-3 py-2 text-[12px] text-muted">
-              <span className="font-medium text-ink-2">{rotuloTool(passo.tool)}</span>
-              <span> · {passo.status === 'erro' ? passo.erro ?? 'falha' : resumirResultado(passo.tool, passo.resultado)}</span>
-              {passo.resultado != null && (
-                <pre className="mt-2 max-h-40 overflow-auto font-mono text-[11px] leading-relaxed text-ink-2">{JSON.stringify(passo.resultado, null, 2)}</pre>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
 
 function OperacaoPorFase({ item }: { item: Extract<Item, { tipo: 'operacao' }> }) {
-  const [aberto, setAberto] = useState(false);
   const ultimo = item.passos[item.passos.length - 1];
   const falhou = item.etapa === 'erro';
   const concluida = item.etapa === 'aguardando_etapa2' || item.etapa === 'concluida';
@@ -359,18 +310,12 @@ function OperacaoPorFase({ item }: { item: Extract<Item, { tipo: 'operacao' }> }
         </span>
         <div>
           <p className="text-[14px] font-medium text-ink">{titulo}</p>
-          <p className="text-[12px] text-muted">{falhou ? ultimo?.erro ?? 'Falha na execução' : concluida ? 'Concluído' : item.fase === 2 && !item.jobId ? 'Iniciando a reescrita' : item.jobId ? 'Acompanhando a geração' : 'Executando'}</p>
+          <p className="text-[12px] text-muted">{falhou ? textoFalhaPasso(ultimo?.tool ?? '') : concluida ? 'Concluído' : item.fase === 2 && !item.jobId ? 'Começando a reescrita' : item.jobId ? 'Montando o seu currículo' : ultimo ? textoAndamento(ultimo.tool) : 'Preparando tudo'}</p>
         </div>
       </div>
       {item.fase === 1 && Boolean(analise) && typeof analise === 'object' && <ResultadoEtapa1 analise={analise as Record<string, unknown>} scores={scoresAts('analisar_ats', analise) ?? []} />}
       {item.fase === 3 && scores && <GraficoScoreAts scores={scores} />}
       {item.fase === 3 && item.curriculoId && <CartaoPreviewCurriculo item={{ tipo: 'preview_curriculo', id: item.id, curriculoId: item.curriculoId, rotulo: item.rotuloCurriculo ?? 'Currículo pronto', score: item.scoreCurriculo ?? null }} interno />}
-      {item.passos.length > 0 && <>
-        <button type="button" onClick={() => setAberto((valor) => !valor)} className="mt-3 inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink">
-          <ChevronDown className={cn('size-3.5 transition-transform', aberto && 'rotate-180')} />{aberto ? 'Ocultar retorno técnico' : 'Ver retorno técnico'}
-        </button>
-        {aberto && <div className="mt-2 space-y-2">{item.passos.map((passo) => <pre key={passo.callId} className="max-h-40 overflow-auto rounded-control border border-line bg-canvas p-2 text-[11px] text-ink-2">{passo.erro ?? JSON.stringify(passo.resultado ?? { status: passo.status }, null, 2)}</pre>)}</div>}
-      </>}
     </div>
   );
 }
@@ -411,7 +356,8 @@ export function CartaoPreviewCurriculo({ item, interno = false }: { item: Extrac
     try {
       await baixarArquivo(`/curriculos/${item.curriculoId}/pacote`, `${item.rotulo}.zip`);
     } catch (causa) {
-      setErro((causa as Error).message);
+      console.error('[copiloto] falha ao baixar o pacote', causa);
+      setErro(textoDoErro(causa));
     } finally {
       setBaixando(false);
     }
@@ -431,7 +377,7 @@ export function CartaoPreviewCurriculo({ item, interno = false }: { item: Extrac
           {baixando ? 'Baixando' : 'Baixar pacote'}
         </Button>
       </div>
-      {erro && <p className="mt-3 text-[12px] text-score-bad">Não foi possível baixar o pacote: {erro}</p>}
+      {erro && <p className="mt-3 text-[12px] text-score-bad">Não foi possível baixar o currículo. {erro}</p>}
     </div>
   );
 }
@@ -539,7 +485,7 @@ export function CartaoConfirmacao({
         <span className="text-label uppercase text-accent-ink">Confirmação necessária</span>
         <p className="text-[15px] font-medium text-ink">{item.resumo}</p>
         <p className="text-[13px] text-muted">
-          {rotuloTool(item.tool)}. Nada foi gravado até você confirmar.
+          Nada é salvo até você confirmar.
         </p>
       </div>
 
@@ -556,7 +502,7 @@ export function CartaoConfirmacao({
             <div className="mt-3 flex flex-col gap-2.5">
               {editaveis.map(([k, v]) => (
                 <label key={k} className="flex flex-col gap-1">
-                  <span className="text-label uppercase text-faint">{k}</span>
+                  <span className="text-label uppercase text-faint">{rotuloCampo(k)}</span>
                   <Input
                     value={valores[k] ?? v}
                     onChange={(e) => setValores((s) => ({ ...s, [k]: e.target.value }))}
@@ -572,7 +518,7 @@ export function CartaoConfirmacao({
       <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
         {resolvido ? (
           <span className="text-[13px] text-muted">
-            {resolvido === 'recusar' ? 'Recusado, nada foi gravado' : item.execucao === 'erro' ? <span className="text-score-bad">{item.erro ?? 'Falha na execução'}</span> : item.execucao === 'ok' ? 'Confirmado' : <span className="inline-flex items-center gap-1"><Loader2 className="size-3.5 animate-spin" />Executando</span>}
+            {resolvido === 'recusar' ? 'Recusado, nada foi salvo' : item.execucao === 'erro' ? <span className="text-score-bad">{textoFalhaPasso(item.tool)}</span> : item.execucao === 'ok' ? 'Confirmado' : <span className="inline-flex items-center gap-1"><Loader2 className="size-3.5 animate-spin" />{textoAndamento(item.tool)}</span>}
           </span>
         ) : (
           <>
@@ -643,14 +589,14 @@ export function CartaoErro({
       <div className="flex items-start gap-2">
         <TriangleAlert className="mt-0.5 size-4 shrink-0 text-score-bad" />
         <div>
-          <p className="text-[14px] text-ink">{item.mensagem}</p>
+          <p className="text-[14px] text-ink">{textoErroCopiloto(item.codigo, item.escopo)}</p>
           {item.codigo === 'consentimento_pendente'
             ? <button type="button" className="text-[13px] font-medium text-accent hover:underline" onClick={onAbrirConta}>Ir para Conta</button>
-            : <p className="text-[12px] text-muted">A conversa foi preservada. Você pode repetir o turno.</p>}
+            : <p className="text-[12px] text-muted">Sua conversa está salva.</p>}
         </div>
       </div>
       {item.codigo !== 'consentimento_pendente' && <Button variant="secondary" size="sm" disabled={bloqueado} onClick={onRepetir}>
-        <RotateCcw /> Repetir turno
+        <RotateCcw /> Tentar de novo
       </Button>}
     </div>
   );
@@ -704,7 +650,7 @@ export function Composer({
           bloqueado
             ? 'Responda à confirmação acima para seguir'
             : placeholder ?? (autopiloto
-              ? 'Diga o objetivo e o copiloto encadeia o loop'
+              ? 'Diga o que você quer e o copiloto segue os passos'
               : 'Cole uma vaga ou peça o próximo passo')
         }
         className="min-h-[44px] resize-none border-0 bg-transparent px-2 py-2 text-[15px] shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"

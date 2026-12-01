@@ -1,4 +1,6 @@
 import type { EfeitoTool } from '../api';
+import { ROTULO_GERACAO } from '../rotulos.ts';
+import { textoAndamento } from '../textos-usuario.ts';
 import type { ScoreAts } from './visualizacao';
 
 export type EstadoCopiloto =
@@ -100,7 +102,7 @@ export const ROTULO_TOOL: Record<string, string> = {
 
 export function rotuloTool(tool: string): string {
   if (tool === 'analisar_ats') return 'Etapa 1 - Análise ATS';
-  return ROTULO_TOOL[tool] ?? tool.replace(/_/g, ' ');
+  return ROTULO_TOOL[tool] ?? textoAndamento(tool);
 }
 
 const ROTULO_ENTREGA: Record<string, string> = {
@@ -142,14 +144,14 @@ export function resumirResultado(tool: string, resultado: unknown): string {
     const o = resultado as Record<string, unknown>;
     const degradacao = degradacaoResultado(resultado);
     if (degradacao && (tool === 'buscar_curriculo' || tool === 'status_geracao')) {
-      return 'Concluído com degradação';
+      return 'Concluído, revise o resultado';
     }
     if (tool === 'gerar_curriculo' && o.status === 'CONCLUIDA') return 'Geração concluída';
-    if (tool === 'gerar_curriculo' && o.status === 'ERRO') return 'Geração com erro recuperável';
+    if (tool === 'gerar_curriculo' && o.status === 'ERRO') return 'Não deu certo desta vez, dá para tentar de novo';
     if (tool === 'registrar_oportunidade' && o.id) {
       return o.reaproveitada ? 'Oportunidade já registrada' : 'Oportunidade registrada';
     }
-    if (tool === 'status_geracao' && o.status) return `Status ${String(o.status)}`;
+    if (tool === 'status_geracao' && o.status) return rotuloStatusGeracao(o.status);
     if (tool === 'buscar_curriculo' && o.score != null) return `Score ${String(o.score)}`;
     if (tool === 'analisar_ats' && typeof o.score === 'number') return `Score ${String(o.score)}`;
     if (tool === 'gerar_curriculo' && o.jobId) return 'Geração iniciada';
@@ -158,9 +160,13 @@ export function resumirResultado(tool: string, resultado: unknown): string {
     const alvo = o.oportunidade as Record<string, unknown> | undefined;
     if (alvo?.titulo) return String(alvo.titulo);
     if (o.titulo) return String(o.titulo);
-    if (o.status) return `Status ${String(o.status)}`;
+    if (o.status) return rotuloStatusGeracao(o.status);
   }
   return 'Concluído';
+}
+
+export function rotuloStatusGeracao(status: unknown): string {
+  return ROTULO_GERACAO[String(status) as keyof typeof ROTULO_GERACAO] ?? 'Concluído';
 }
 
 export const ESTADO_META: Record<EstadoCopiloto, { rotulo: string; ajuda: string }> = {
@@ -173,10 +179,10 @@ export const ESTADO_META: Record<EstadoCopiloto, { rotulo: string; ajuda: string
   },
   executando_escrita: { rotulo: 'Gravando', ajuda: 'Aplicando a alteração confirmada' },
   entrega_externa: { rotulo: 'Texto pronto', ajuda: 'Revise e use quando quiser' },
-  autopiloto_em_curso: { rotulo: 'Copiloto em curso', ajuda: 'Encadeando os passos do loop' },
+  autopiloto_em_curso: { rotulo: 'Copiloto em curso', ajuda: 'Seguindo os próximos passos por você' },
   autopiloto_parado_externo: {
     rotulo: 'Parado para sua ação',
     ajuda: 'O envio é seu, fora do produto',
   },
-  erro_turno: { rotulo: 'Falha no turno', ajuda: 'A conversa foi preservada' },
+  erro_turno: { rotulo: 'Não consegui responder', ajuda: 'Sua conversa está salva, tente de novo' },
 };

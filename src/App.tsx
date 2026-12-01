@@ -33,7 +33,7 @@ const CONTEXTO: Record<Aba, { titulo: string; descricao: string }> = {
     descricao: 'Conduza a candidatura em conversa, do currículo ao texto pronto',
   },
   curriculos: { titulo: 'Currículos', descricao: 'Biblioteca de versões geradas para cada oportunidade' },
-  conhecimento: { titulo: 'Conhecimento', descricao: 'Fontes usadas pelo RAG na geração ATS' },
+  conhecimento: { titulo: 'Conhecimento', descricao: 'Documentos que ajudam a montar seus currículos' },
   perfil: { titulo: 'Perfil', descricao: 'Histórico profissional canônico para os currículos' },
   conta: { titulo: 'Conta', descricao: 'Consentimento, exportação e exclusão dos seus dados' },
 };

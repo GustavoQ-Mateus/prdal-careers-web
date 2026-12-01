@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
+import { textoDoErro } from './textos-usuario';
 
 const TRANSICOES: { valor: DestinoTransicao; nome: string }[] = [
   { valor: 'PREPARACAO', nome: 'Preparação' },
@@ -83,7 +84,7 @@ export function Workspace({
   function carregar() {
     getWorkspace(id)
       .then(setWs)
-      .catch((err) => setErro((err as Error).message));
+      .catch((err) => setErro(textoDoErro(err)));
   }
 
   useEffect(carregar, [id]);
@@ -115,7 +116,7 @@ export function Workspace({
       await candidaturaPrincipal(id);
       carregar();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 
@@ -127,7 +128,7 @@ export function Workspace({
       setStatus(`Etapa movida para ${destino}`);
       carregar();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 
@@ -138,7 +139,7 @@ export function Workspace({
       setStatus('Envio registrado');
       carregar();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 
@@ -149,7 +150,7 @@ export function Workspace({
       await atualizarCandidatura(cand.id, { curriculoId: curriculoId || undefined });
       carregar();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 
@@ -162,7 +163,7 @@ export function Workspace({
       setNota('');
       carregar();
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 

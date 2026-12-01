@@ -3,25 +3,7 @@ import { login, registrar } from './api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-function mensagemAmigavel(bruto: string, modo: 'login' | 'registro'): string {
-  const t = bruto.toLowerCase();
-  if (t.includes('econnrefused') || t.includes('failed to fetch') || t.includes('network') || t.includes('erro 5')) {
-    return 'Não foi possível conectar ao servidor agora. Tente novamente em instantes.';
-  }
-  if (t.includes('pelo menos 10')) {
-    return 'A senha precisa ter pelo menos 10 caracteres.';
-  }
-  if (t.includes('429') || t.includes('muitas requisicoes')) {
-    return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.';
-  }
-  if (t.includes('401') || t.includes('credenc') || t.includes('inval') || t.includes('senha')) {
-    return 'E-mail ou senha incorretos.';
-  }
-  return modo === 'login'
-    ? 'Não foi possível entrar. Confira os dados e tente de novo.'
-    : 'Não foi possível criar a conta. Tente de novo.';
-}
+import { textoDoErro } from './textos-usuario';
 
 export function AuthForm({ onAuth }: { onAuth: () => void }) {
   const [modo, setModo] = useState<'login' | 'registro'>('login');
@@ -45,7 +27,7 @@ export function AuthForm({ onAuth }: { onAuth: () => void }) {
       else await registrar(email, senha);
       onAuth();
     } catch (err) {
-      setErro(mensagemAmigavel((err as Error).message, modo));
+      setErro(textoDoErro(err, modo));
     } finally {
       setEnviando(false);
     }
@@ -60,7 +42,7 @@ export function AuthForm({ onAuth }: { onAuth: () => void }) {
       <p className="mt-2 text-[16px] text-muted">
         {login_
           ? 'Entre para gerar e analisar seus currículos por vaga.'
-          : 'Comece a gerar currículos tailored e medir o score ATS.'}
+          : 'Comece a gerar currículos sob medida para cada vaga e medir o score ATS.'}
       </p>
 
       <form onSubmit={enviar} className="mt-7 flex flex-col gap-4">

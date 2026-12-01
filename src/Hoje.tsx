@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { cn } from '@/lib/utils';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { textoDoErro } from './textos-usuario';
 
 type EstadoAcao = 'concluida' | 'cancelada';
 
@@ -229,7 +230,7 @@ export function Hoje({ onAbrir, onRevisarOportunidades }: { onAbrir: (id: string
     setErro(null);
     getHoje(undefined, undefined, periodo)
       .then(setDados)
-      .catch((err) => setErro((err as Error).message));
+      .catch((err) => setErro(textoDoErro(err)));
   }
 
   useEffect(carregar, [periodo]);
@@ -240,7 +241,7 @@ export function Hoje({ onAbrir, onRevisarOportunidades }: { onAbrir: (id: string
       await concluirAcao(id);
       setEstados((prev) => ({ ...prev, [id]: 'concluida' }));
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 
@@ -250,7 +251,7 @@ export function Hoje({ onAbrir, onRevisarOportunidades }: { onAbrir: (id: string
       await cancelarAcao(id);
       setEstados((prev) => ({ ...prev, [id]: 'cancelada' }));
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 
@@ -273,7 +274,7 @@ export function Hoje({ onAbrir, onRevisarOportunidades }: { onAbrir: (id: string
       setReagendandoId(null);
       setQuando('');
     } catch (err) {
-      setErro((err as Error).message);
+      setErro(textoDoErro(err));
     }
   }
 

@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
+import { textoDoErro } from './textos-usuario';
 
 type Ordenacao = 'geracao' | 'score' | 'oportunidade';
 
@@ -73,7 +74,7 @@ function Arquivos({ curriculo }: { curriculo: CurriculoGlobal }) {
     try {
       await baixarArquivo(`/curriculos/${curriculo.id}/pacote`, `${curriculo.rotulo}.zip`);
     } catch (err) {
-      setErro((err as Error).message || 'não foi possível baixar o pacote');
+      setErro(textoDoErro(err) || 'não foi possível baixar o pacote');
     } finally {
       setBaixando(false);
     }
@@ -152,7 +153,7 @@ export function Curriculos({
         if (ativo) setPagina(resposta);
       })
       .catch((err) => {
-        if (ativo) setErro((err as Error).message);
+        if (ativo) setErro(textoDoErro(err));
       });
     return () => {
       ativo = false;

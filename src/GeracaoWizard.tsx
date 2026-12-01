@@ -18,10 +18,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { destinoErroConta } from './avisosConta';
+import { textoDoErro } from './textos-usuario';
 
 const PASSOS = [
   { titulo: 'Analisar', descricao: 'Vaga e contexto' },
-  { titulo: 'Gerar', descricao: 'LLM, RAG, Perfil e notas' },
+  { titulo: 'Gerar', descricao: 'Seu perfil, notas e documentos' },
   { titulo: 'Revisar', descricao: 'Score e exportação' },
 ] as const;
 
@@ -76,7 +77,7 @@ export function GeracaoWizard({
       .catch((err) =>
         setContextoFalha({
           titulo: 'Não foi possível recuperar o contexto agora',
-          detalhe: (err as Error).message,
+          detalhe: textoDoErro(err),
         }),
       );
   }, [open]);
@@ -99,7 +100,7 @@ export function GeracaoWizard({
           } catch (err) {
             setErro({
               titulo: 'Não foi possível abrir o currículo gerado',
-              detalhe: (err as Error).message,
+              detalhe: textoDoErro(err),
             });
           }
           onConcluida();
@@ -107,12 +108,12 @@ export function GeracaoWizard({
         if (g.status === 'ERRO') {
           clearInterval(timer);
           setJobId(null);
-          setErro({ titulo: 'A geração falhou', detalhe: g.erro ?? undefined });
+          setErro({ titulo: 'A geração falhou', detalhe: 'Tente gerar de novo em instantes.' });
         }
       } catch (err) {
         clearInterval(timer);
         setJobId(null);
-        setErro({ titulo: 'A geração falhou', detalhe: (err as Error).message });
+        setErro({ titulo: 'A geração falhou', detalhe: textoDoErro(err) });
       }
     }, 1200);
     return () => clearInterval(timer);
@@ -130,7 +131,7 @@ export function GeracaoWizard({
     } catch (err) {
       setErro(destinoErroConta(err, 'geracao') === 'consentimento'
         ? { titulo: 'Aceite o envio de dados na sua conta para gerar currículos.', consentimento: true }
-        : { titulo: 'A geração falhou', detalhe: (err as Error).message });
+        : { titulo: 'A geração falhou', detalhe: textoDoErro(err) });
     }
   }
 
@@ -203,7 +204,7 @@ export function GeracaoWizard({
             >
               <p className="text-[13px] font-medium">{erro.titulo}</p>
               {erro.detalhe && (
-                <p className="mt-0.5 break-words font-mono text-[11px] text-score-bad/70">{erro.detalhe}</p>
+                <p className="mt-0.5 break-words text-[12px] text-score-bad/70">{erro.detalhe}</p>
               )}
               {erro.consentimento && <button type="button" className="mt-2 text-[13px] font-medium text-accent hover:underline" onClick={() => { onOpenChange(false); onAbrirConta(); }}>Ir para Conta</button>}
             </div>
@@ -230,22 +231,22 @@ export function GeracaoWizard({
               )}
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-label uppercase text-muted">Contexto de recuperação</span>
+                <span className="text-label uppercase text-muted">Seus documentos</span>
                 {ragIndisponivel ? (
                   <div className="rounded-control border border-score-warn/40 bg-ground px-3 py-2 text-score-warn">
                     <p className="text-[13px]">
                       {contextoFalha?.titulo ??
-                        'Nenhum documento indexado. A geração segue apenas com Perfil e notas.'}
+                        'Você ainda não enviou documentos. A geração segue com o seu perfil e as notas.'}
                     </p>
                     {contextoFalha?.detalhe && (
-                      <p className="mt-0.5 break-words font-mono text-[11px] text-score-warn/70">
+                      <p className="mt-0.5 break-words text-[12px] text-score-warn/70">
                         {contextoFalha.detalhe}
                       </p>
                     )}
                   </div>
                 ) : (
                   <p className="text-[13px] text-muted">
-                    {contexto?.documentos} documentos indexados disponíveis para recuperação.
+                    {contexto?.documentos} documentos seus disponíveis para a geração.
                   </p>
                 )}
               </div>
@@ -267,7 +268,7 @@ export function GeracaoWizard({
           {!curriculo && passo === 1 && (
             <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
               <Loader2 className="size-5 animate-spin text-accent" />
-              <p className="text-[14px] text-ink-2">Gerando o currículo com LLM, RAG, Perfil e notas...</p>
+              <p className="text-[14px] text-ink-2">Montando o seu currículo com o seu perfil, notas e documentos...</p>
             </div>
           )}
 
