@@ -10,7 +10,7 @@ import {
   type DestinoTransicao,
   type WorkspaceOportunidade,
 } from './api';
-import { extracaoEmAndamento, INTERVALO_EXTRACAO_MS, textoExtracao } from './lib/extracao';
+import { extracaoEmAndamento, INTERVALO_EXTRACAO_MS, textoExtracao, vagaProntaParaGerar } from './lib/extracao';
 import { ROTULO_ACAO, ROTULO_ETAPA, ROTULO_PRIORIDADE, ROTULO_STATUS } from './rotulos';
 import { fmtData } from './ui';
 import { Compass } from 'lucide-react';
@@ -227,7 +227,7 @@ export function Workspace({
             <Markdown source={o.descricao ?? ''} className="text-[14px]" />
             {textoExtracao(o) && (
               <p className="mt-4 text-[13px] text-muted">
-                {textoExtracao(o)}. Gerar ou pontuar o currículo fica disponível quando as keywords estiverem prontas.
+                {textoExtracao(o)}. Gerar ou pontuar o currículo fica disponível quando as palavras-chave estiverem prontas.
               </p>
             )}
             {(o.keywords ?? []).length > 0 && (
@@ -474,6 +474,7 @@ export function Workspace({
         titulo={o.titulo}
         empresa={o.empresa}
         keywords={o.keywords ?? []}
+        vagaPronta={vagaProntaParaGerar(o)}
         onConcluida={() => {
           setStatus('Currículo gerado');
           carregar();

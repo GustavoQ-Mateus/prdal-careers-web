@@ -11,17 +11,20 @@ export function extracaoEmAndamento(item: ComExtracao): boolean {
   return item.keywordsExtracao === 'PENDENTE' || item.keywordsExtracao === 'EXTRAINDO';
 }
 
+export function vagaProntaParaGerar(item: ComExtracao): boolean {
+  return item.keywordsStatus !== 'PENDENTE' && !extracaoEmAndamento(item);
+}
+
 export function textoExtracao(item: ComExtracao): string | null {
   switch (item.keywordsExtracao) {
     case 'PENDENTE':
-      return 'Extração de keywords na fila';
     case 'EXTRAINDO':
-      return 'Extraindo keywords';
+      return 'Lendo a vaga para encontrar as palavras-chave';
     case 'ERRO':
-      return item.keywordsErro ? `A extração de keywords falhou: ${item.keywordsErro}` : 'A extração de keywords falhou';
+      return 'Não conseguimos ler as palavras-chave da vaga';
     case 'PRONTAS':
       return null;
     default:
-      return item.keywordsStatus === 'PENDENTE' ? 'Extração pendente' : null;
+      return item.keywordsStatus === 'PENDENTE' ? 'As palavras-chave da vaga ainda não estão prontas' : null;
   }
 }

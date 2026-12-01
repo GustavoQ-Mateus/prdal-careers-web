@@ -59,6 +59,7 @@ export const TEXTOS_ERRO_COPILOTO: Record<string, string> = {
   servidor: 'O PRDAL está reiniciando. Tente de novo em instantes.',
   conexao: 'A conexão caiu no meio da resposta. Tente de novo.',
   interno: 'O copiloto não conseguiu responder agora. Tente de novo.',
+  'ai-service': 'O copiloto está fora do ar por um momento. Tente de novo em instantes.',
   consentimento: TEXTOS_ERRO.consentimento_pendente,
 };
 

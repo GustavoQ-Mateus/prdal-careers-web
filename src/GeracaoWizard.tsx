@@ -41,6 +41,7 @@ export function GeracaoWizard({
   titulo,
   empresa,
   keywords,
+  vagaPronta,
   onConcluida,
   onAbrirCurriculo,
   onAbrirConta,
@@ -51,6 +52,7 @@ export function GeracaoWizard({
   titulo: string;
   empresa: string;
   keywords: Keyword[];
+  vagaPronta: boolean;
   onConcluida: () => void;
   onAbrirCurriculo: (curriculoId: string) => void;
   onAbrirConta: () => void;
@@ -252,7 +254,12 @@ export function GeracaoWizard({
               </div>
 
               <div>
-                <Button onClick={() => void iniciar()} disabled={gerando}>
+                {!vagaPronta && (
+                  <p className="mb-2 text-[13px] text-muted" role="status">
+                    Ainda estamos lendo a vaga. A geração fica disponível em alguns instantes.
+                  </p>
+                )}
+                <Button onClick={() => void iniciar()} disabled={gerando || !vagaPronta}>
                   {gerando ? (
                     <>
                       <Loader2 className="animate-spin" /> Analisando
@@ -318,7 +325,7 @@ export function GeracaoWizard({
                   <span className="text-[13px] text-faint">.pdf indisponível</span>
                 )}
                 <div className="ml-auto flex gap-2">
-                  <Button variant="ghost" onClick={() => void iniciar()} disabled={gerando}>
+                  <Button variant="ghost" onClick={() => void iniciar()} disabled={gerando || !vagaPronta}>
                     Gerar nova versão
                   </Button>
                   <Button onClick={() => onAbrirCurriculo(curriculo.id)}>Abrir currículo</Button>
