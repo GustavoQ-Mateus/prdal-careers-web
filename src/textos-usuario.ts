@@ -22,8 +22,9 @@ export const TEXTOS_ERRO: Record<string, string> = {
   origem_recusada: 'Não foi possível concluir por segurança. Atualize a página e tente de novo.',
   consentimento_pendente: 'Para usar o copiloto, aceite o envio de dados na sua conta.',
   senha_incorreta: 'Senha incorreta. Tente novamente.',
-  turno_em_andamento: 'Ainda estou terminando a resposta anterior, já te respondo. Sua mensagem continua no campo abaixo.',
-  ai_service_indisponivel: 'O copiloto está se preparando. Sua mensagem continua no campo abaixo, envie de novo em instantes.',
+  turno_em_andamento: 'Ainda estou terminando a resposta anterior. Tente de novo em instantes.',
+  ai_service_indisponivel: 'A análise e a montagem de currículos estão indisponíveis por um momento. Tente de novo em instantes.',
+  doc_service_indisponivel: 'Não conseguimos preparar o arquivo agora. Tente baixar de novo em instantes.',
   sem_conexao: TEXTO_SEM_CONEXAO,
 };
 
@@ -55,6 +56,8 @@ const CODIGO_POR_STATUS: Record<number, string> = {
 };
 
 export const TEXTOS_ERRO_COPILOTO: Record<string, string> = {
+  turno_em_andamento: 'Ainda estou terminando a resposta anterior, já te respondo. Sua mensagem continua no campo abaixo.',
+  ai_service_indisponivel: 'O copiloto está se preparando. Sua mensagem continua no campo abaixo, envie de novo em instantes.',
   cota: 'Você usou todo o limite do copiloto por agora. Tente de novo mais tarde.',
   orquestracao: 'A resposta foi interrompida antes de terminar. Tente de novo para continuar.',
   servidor: 'O PRDAL está reiniciando. Tente de novo em instantes.',
@@ -187,6 +190,7 @@ export function textoDoErro(erro: unknown, contexto: ContextoErro = 'geral'): st
 }
 
 export function textoErroCopiloto(codigo: string | undefined, escopo: string | undefined): string {
+  if (codigo && TEXTOS_ERRO_COPILOTO[codigo]) return TEXTOS_ERRO_COPILOTO[codigo];
   if (codigo && TEXTOS_ERRO[codigo]) return TEXTOS_ERRO[codigo];
   if (escopo && TEXTOS_ERRO_COPILOTO[escopo]) return TEXTOS_ERRO_COPILOTO[escopo];
   avisar('erro do copiloto sem traducao', { codigo, escopo });
