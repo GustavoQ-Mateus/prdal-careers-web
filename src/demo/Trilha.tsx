@@ -11,6 +11,8 @@ type Props = {
   aoPausar: () => void;
   aoLimpar: () => void;
   aoRepetir: () => void;
+  inicioRepeticao: string | null;
+  aoMarcarInicio: (sinalId: string | null) => void;
 };
 
 const BOTAO =
@@ -21,10 +23,20 @@ function hora(iso: string): string {
   return Number.isNaN(data.getTime()) ? '' : data.toLocaleTimeString('pt-BR', { hour12: false });
 }
 
-export function Trilha({ sinais, correlacaoSelecionada, pausado, aoSelecionar, aoPausar, aoLimpar, aoRepetir }: Props) {
+export function Trilha({
+  sinais,
+  correlacaoSelecionada,
+  pausado,
+  aoSelecionar,
+  aoPausar,
+  aoLimpar,
+  aoRepetir,
+  inicioRepeticao,
+  aoMarcarInicio,
+}: Props) {
   return (
-    <aside className="flex h-full w-80 flex-col rounded-lg border border-slate-800 bg-slate-950/90 text-slate-200" aria-label="Trilha de sinais">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 p-2">
+    <aside className="flex h-full w-80 flex-col rounded-lg border border-neutral-800 bg-[#0a0a0a] text-slate-200" aria-label="Trilha de sinais">
+      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-800 p-2">
         <button type="button" className={BOTAO} onClick={aoPausar} aria-pressed={pausado}>
           {pausado ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
           {pausado ? 'Retomar' : 'Pausar'}
@@ -33,11 +45,19 @@ export function Trilha({ sinais, correlacaoSelecionada, pausado, aoSelecionar, a
           <Trash2 size={14} aria-hidden /> Limpar
         </button>
         <button type="button" className={BOTAO} onClick={aoRepetir} disabled={!sinais.length}>
-          <Rewind size={14} aria-hidden /> Repetir lento
+          <Rewind size={14} aria-hidden /> {inicioRepeticao ? 'Repetir lento daqui' : 'Repetir lento'}
         </button>
       </div>
+      {inicioRepeticao && (
+        <div className="flex items-center justify-between border-b border-neutral-800 px-2 py-1 text-xs">
+          <span>Repetição começa no sinal marcado</span>
+          <button type="button" className="text-slate-400 underline hover:text-slate-200" onClick={() => aoMarcarInicio(null)}>
+            desmarcar
+          </button>
+        </div>
+      )}
       {correlacaoSelecionada && (
-        <div className="flex items-center justify-between border-b border-slate-800 px-2 py-1 text-xs">
+        <div className="flex items-center justify-between border-b border-neutral-800 px-2 py-1 text-xs">
           <span className="truncate">
             Operação <code className="text-sky-300">{correlacaoSelecionada}</code>
           </span>
@@ -50,15 +70,25 @@ export function Trilha({ sinais, correlacaoSelecionada, pausado, aoSelecionar, a
         {sinais.length === 0 && <li className="p-3 text-slate-500">Aguardando sinais. Use o sistema em outra aba.</li>}
         {sinais.map((sinal) => {
           const cor = corDoSinal(sinal);
+          const marcado = inicioRepeticao === sinal.id;
           return (
-            <li key={sinal.id} className="border-b border-slate-900 px-2 py-1.5">
-              <div className="flex items-center gap-2">
+            <li
+              key={sinal.id}
+              className={`border-b border-l-2 border-b-slate-900 px-2 py-1.5 ${marcado ? 'border-l-sky-400 bg-sky-950/60' : 'border-l-transparent'}`}
+            >
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 text-left hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+                onClick={() => aoMarcarInicio(marcado ? null : sinal.id)}
+                aria-pressed={marcado}
+                title="Marcar como início da repetição"
+              >
                 <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: CORES_SINAL[cor] }} aria-hidden />
                 <span className="w-16 shrink-0 text-slate-400">{ROTULOS_TIPO[cor]}</span>
                 <span className="truncate">
                   {sinal.origem} <span className="text-slate-500">→</span> {sinal.destino}
                 </span>
-              </div>
+              </button>
               <div className="flex items-center gap-2 pl-4 text-slate-400">
                 <span className="tabular-nums">{hora(sinal.ocorridoEm)}</span>
                 {sinal.rota && <span className="truncate">{sinal.rota}</span>}
