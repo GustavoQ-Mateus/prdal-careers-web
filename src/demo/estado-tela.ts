@@ -76,12 +76,23 @@ export function aplicarSinal(estado: EstadoTela, sinal: Sinal, agora: number): E
   return aplicarEtapaAts(aplicarLlm(aplicarJob(proximo, sinal, agora), sinal, agora), sinal, agora);
 }
 
+export const ACESO_ATE_APAGAR = Number.POSITIVE_INFINITY;
+
 export function iluminar(estado: EstadoTela, sinal: Sinal, agora: number): EstadoTela {
   const aceso: Aceso = { em: agora, cor: corDoSinal(sinal) };
   return {
     ...estado,
     acesos: { ...estado.acesos, [sinal.origem]: aceso, [sinal.destino]: aceso },
     arestasAcesas: { ...estado.arestasAcesas, [chaveAresta(sinal.origem, sinal.destino)]: aceso },
+  };
+}
+
+export function apagarAcesosFixos(estado: EstadoTela): EstadoTela {
+  const temporario = (aceso: Aceso) => aceso.em !== ACESO_ATE_APAGAR;
+  return {
+    ...estado,
+    acesos: filtrarRegistro(estado.acesos, temporario),
+    arestasAcesas: filtrarRegistro(estado.arestasAcesas, temporario),
   };
 }
 
@@ -124,23 +135,18 @@ export function filtrarTrilha(trilha: Sinal[], correlacaoId: string | null): Sin
 export function agendaRepeticao(
   trilha: Sinal[],
   inicioId: string | null,
-  fatorLentidao: number,
-  intervaloMinimoMs: number,
-  intervaloMaximoMs: number,
+  passoMs: number,
 ): { atrasoMs: number; sinal: Sinal }[] {
-  const unicos = new Map<string, Sinal>();
-  for (const sinal of trilha) if (!unicos.has(sinal.id)) unicos.set(sinal.id, sinal);
-  const ordenados = [...unicos.values()].sort((a, b) => Date.parse(a.ocorridoEm) - Date.parse(b.ocorridoEm));
-  const posicaoInicio = inicioId ? ordenados.findIndex((sinal) => sinal.id === inicioId) : 0;
-  const sinais = ordenados.slice(Math.max(posicaoInicio, 0));
-  let atrasoMs = 0;
-  return sinais.map((sinal, indice) => {
-    if (indice > 0) {
-      const intervaloReal = (Date.parse(sinal.ocorridoEm) - Date.parse(sinais[indice - 1].ocorridoEm)) * fatorLentidao;
-      atrasoMs += Math.min(Math.max(intervaloReal, intervaloMinimoMs), intervaloMaximoMs);
-    }
-    return { atrasoMs, sinal };
-  });
+  const vistos = new Set<string>();
+  const cronologica: Sinal[] = [];
+  for (let indice = trilha.length - 1; indice >= 0; indice -= 1) {
+    const sinal = trilha[indice];
+    if (vistos.has(sinal.id)) continue;
+    vistos.add(sinal.id);
+    cronologica.push(sinal);
+  }
+  const posicaoInicio = inicioId ? cronologica.findIndex((sinal) => sinal.id === inicioId) : 0;
+  return cronologica.slice(Math.max(posicaoInicio, 0)).map((sinal, indice) => ({ atrasoMs: indice * passoMs, sinal }));
 }
 
 export type Metricas = {

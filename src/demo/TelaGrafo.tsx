@@ -19,8 +19,8 @@ import { FORCAS_PADRAO, PainelForcas, type ConfiguracaoTela, type Forcas } from 
 import { PainelNumeros } from './PainelNumeros';
 import { Trilha } from './Trilha';
 import { PainelAlternavel } from './PainelAlternavel';
-import { Gauge, List, ListTree, SlidersHorizontal } from 'lucide-react';
-import { useGrafoVivo } from './useGrafoVivo';
+import { List, ListTree, SlidersHorizontal } from 'lucide-react';
+import { useGrafoVivo, type Velocidade } from './useGrafoVivo';
 import { useMovimentoReduzido } from './useMovimentoReduzido';
 import type { FonteSinais, Sinal } from './sinais.ts';
 import { chaveAresta } from './topologia.ts';
@@ -78,6 +78,7 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
   const grafo2dRef = useRef<Metodos2D<NoGrafo, ArestaGrafo>>();
   const grafo3dRef = useRef<Metodos3D<NoGrafo, ArestaGrafo>>();
   const hoverRef = useRef<string | null>(null);
+  const [velocidade, setVelocidade] = useState<Velocidade>('normal');
   const [inicioRepeticao, setInicioRepeticao] = useState<string | null>(null);
   const caminhoRef = useRef<{ nos: Set<string>; arestas: Set<string> } | null>(null);
   const particulasLivresRef = useRef<ParticulaLivre[]>([]);
@@ -103,7 +104,7 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
     [arestasPorChave],
   );
 
-  const { estadoRef, instantaneo, conexao, pausado, alternarPausa, limpar, repetirLento } = useGrafoVivo(
+  const { estadoRef, instantaneo, conexao, pausado, alternarPausa, limpar, reproduzir, pararReproducao, reproduzindo } = useGrafoVivo(
     fonte,
     configuracao.duracaoAcesoMs,
     aoSinalVisual,
@@ -268,19 +269,13 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
         />
       )}
 
-      <header className="pointer-events-none absolute left-4 right-4 top-4 flex items-start gap-4">
-        <div className="pointer-events-auto rounded-lg border border-neutral-800 bg-[#0a0a0a] px-3 py-2">
-          <p className="text-xs text-slate-400">
-            {simulado ? 'Sinais simulados' : rotuloConexao(conexao)}
-            {pausado && ' · pausado'}
-          </p>
-        </div>
+      <header className="absolute inset-x-0 top-0 flex items-center gap-4 border-b border-neutral-800 bg-[#0a0a0a] px-4">
+        <p className="shrink-0 text-xs text-slate-400">
+          {simulado ? 'Sinais simulados' : rotuloConexao(conexao)}
+          {pausado && ' · pausado'}
+        </p>
         <div className="mx-auto">
-          <PainelAlternavel rotulo="números" icone={Gauge}>
-            <div className="pointer-events-auto">
-              <PainelNumeros metricas={metricas} movimentoReduzido={movimentoReduzido} />
-            </div>
-          </PainelAlternavel>
+          <PainelNumeros metricas={metricas} movimentoReduzido={movimentoReduzido} />
         </div>
       </header>
 
@@ -311,7 +306,11 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
             setInicioRepeticao(null);
             limpar();
           }}
-          aoRepetir={() => repetirLento(inicioRepeticao)}
+          aoRepetir={() => reproduzir(inicioRepeticao, velocidade)}
+          aoParar={pararReproducao}
+          reproduzindo={reproduzindo}
+          velocidade={velocidade}
+          aoMudarVelocidade={setVelocidade}
           inicioRepeticao={inicioRepeticao}
           aoMarcarInicio={setInicioRepeticao}
         />

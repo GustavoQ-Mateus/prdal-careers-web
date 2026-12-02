@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  ACESO_ATE_APAGAR,
   agendaRepeticao,
+  apagarAcesosFixos,
+  iluminar,
   aplicarEstadoSistema,
   aplicarSinal,
   brilho,
@@ -94,23 +97,24 @@ test('filtro por correlacaoId isola os sinais e o caminho da operação', () => 
 });
 
 const TRILHA_REPETICAO = [
-  sinal({ id: '4', correlacaoId: 'b', ocorridoEm: '2026-12-01T20:01:00.000Z' }),
-  sinal({ id: '3', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:01.000Z' }),
-  sinal({ id: '1', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:00.000Z' }),
-  sinal({ id: '2', correlacaoId: 'b', ocorridoEm: '2026-12-01T20:00:00.010Z' }),
+  sinal({ id: '4', ocorridoEm: 'sem data' }),
+  sinal({ id: '3' }),
+  sinal({ id: '2' }),
+  sinal({ id: '2' }),
+  sinal({ id: '1' }),
 ];
 
-test('repetição sem início marcado toca todos os sinais da trilha em ordem, com intervalo mínimo e máximo', () => {
-  const agenda = agendaRepeticao(TRILHA_REPETICAO, null, 3, 400, 5_000);
+test('reprodução sem início marcado toca todos os sinais, do mais antigo ao mais recente, um por passo', () => {
+  const agenda = agendaRepeticao(TRILHA_REPETICAO, null, 500);
 
   assert.deepEqual(agenda.map((item) => item.sinal.id), ['1', '2', '3', '4']);
-  assert.deepEqual(agenda.map((item) => item.atrasoMs), [0, 400, 3_370, 8_370]);
+  assert.deepEqual(agenda.map((item) => item.atrasoMs), [0, 500, 1_000, 1_500]);
 });
 
-test('repetição com início marcado começa naquele sinal e segue até o fim', () => {
-  const agenda = agendaRepeticao(TRILHA_REPETICAO, '2', 3, 400, 5_000);
+test('reprodução com início marcado começa naquele sinal e segue até o mais recente', () => {
+  const agenda = agendaRepeticao(TRILHA_REPETICAO, '3', 500);
 
-  assert.deepEqual(agenda.map((item) => item.sinal.id), ['2', '3', '4']);
+  assert.deepEqual(agenda.map((item) => item.sinal.id), ['3', '4']);
 });
 
 test('tokens acumulados contam uma chamada à LLM e somam só o incremento na sessão', () => {
@@ -189,4 +193,15 @@ test('a rota do grafo só existe com a flag ligada', () => {
   assert.equal(ehRotaDemoGrafo('/demo/integracoes', undefined), false);
   assert.equal(ehRotaDemoGrafo('/demo/integracoes', '0'), false);
   assert.equal(ehRotaDemoGrafo('/copiloto', '1'), false);
+});
+
+test('aceso da reprodução não esmaece com o tempo e some só ao apagar os fixos', () => {
+  const vivo = iluminar(estadoInicial(), sinal({ origem: 'web', destino: 'api' }), 0);
+  const reproducao = iluminar(vivo, sinal({ origem: 'api', destino: 'worker' }), ACESO_ATE_APAGAR);
+
+  const depois = podar(reproducao, 1_000_000, 1_000);
+  const apagado = apagarAcesosFixos(reproducao);
+
+  assert.equal(brilho(depois.acesos.worker.em, 1_000_000, 1_000), 1);
+  assert.deepEqual(Object.keys(apagado.acesos), ['web']);
 });

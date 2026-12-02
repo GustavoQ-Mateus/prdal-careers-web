@@ -1,4 +1,5 @@
-import { Pause, Play, Rewind, Trash2 } from 'lucide-react';
+import { Pause, Play, Rewind, Square, Trash2 } from 'lucide-react';
+import type { Velocidade } from './useGrafoVivo';
 import { corDoSinal } from './estado-tela.ts';
 import { CORES_SINAL, ROTULOS_TIPO } from './cores.ts';
 import type { Sinal } from './sinais.ts';
@@ -11,6 +12,10 @@ type Props = {
   aoPausar: () => void;
   aoLimpar: () => void;
   aoRepetir: () => void;
+  aoParar: () => void;
+  reproduzindo: boolean;
+  velocidade: Velocidade;
+  aoMudarVelocidade: (velocidade: Velocidade) => void;
   inicioRepeticao: string | null;
   aoMarcarInicio: (sinalId: string | null) => void;
 };
@@ -31,6 +36,10 @@ export function Trilha({
   aoPausar,
   aoLimpar,
   aoRepetir,
+  aoParar,
+  reproduzindo,
+  velocidade,
+  aoMudarVelocidade,
   inicioRepeticao,
   aoMarcarInicio,
 }: Props) {
@@ -44,13 +53,28 @@ export function Trilha({
         <button type="button" className={BOTAO} onClick={aoLimpar}>
           <Trash2 size={14} aria-hidden /> Limpar
         </button>
-        <button type="button" className={BOTAO} onClick={aoRepetir} disabled={!sinais.length}>
-          <Rewind size={14} aria-hidden /> {inicioRepeticao ? 'Repetir lento daqui' : 'Repetir lento'}
-        </button>
+        {reproduzindo ? (
+          <button type="button" className={BOTAO} onClick={aoParar}>
+            <Square size={14} aria-hidden /> Parar
+          </button>
+        ) : (
+          <button type="button" className={BOTAO} onClick={aoRepetir} disabled={!sinais.length}>
+            <Rewind size={14} aria-hidden /> {inicioRepeticao ? 'Reproduzir daqui' : 'Reproduzir'}
+          </button>
+        )}
+        <select
+          aria-label="Velocidade da reprodução"
+          className="rounded border border-neutral-800 bg-[#0a0a0a] px-1 py-1 text-xs"
+          value={velocidade}
+          onChange={(evento) => aoMudarVelocidade(evento.target.value as Velocidade)}
+        >
+          <option value="normal">Normal</option>
+          <option value="lenta">Lenta</option>
+        </select>
       </div>
       {inicioRepeticao && (
         <div className="flex items-center justify-between border-b border-neutral-800 px-2 py-1 text-xs">
-          <span>Repetição começa no sinal marcado</span>
+          <span>Reprodução começa no sinal marcado</span>
           <button type="button" className="text-slate-400 underline hover:text-slate-200" onClick={() => aoMarcarInicio(null)}>
             desmarcar
           </button>
