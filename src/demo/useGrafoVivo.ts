@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ACESO_ATE_APAGAR,
   agendaRepeticao,
+  apagarAcesosFixos,
   aplicarEstadoSistema,
   aplicarSinal,
   estadoInicial,
@@ -11,9 +13,8 @@ import {
 import type { Conexao, FonteSinais, Sinal } from './sinais.ts';
 
 const INTERVALO_PAINEIS_MS = 300;
-const FATOR_CAMERA_LENTA = 3;
-const INTERVALO_MINIMO_REPETICAO_MS = 450;
-const INTERVALO_MAXIMO_REPETICAO_MS = 2_000;
+export const PASSO_REPRODUCAO_MS = { normal: 450, lenta: 1_400 } as const;
+export type Velocidade = keyof typeof PASSO_REPRODUCAO_MS;
 
 export function useGrafoVivo(fonte: FonteSinais, duracaoMs: number, aoSinalVisual: (sinal: Sinal) => void) {
   const estadoRef = useRef<EstadoTela>(estadoInicial());
@@ -22,6 +23,7 @@ export function useGrafoVivo(fonte: FonteSinais, duracaoMs: number, aoSinalVisua
   const repeticaoRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [conexao, setConexao] = useState<Conexao>('conectando');
   const [pausado, setPausado] = useState(false);
+  const [reproduzindo, setReproduzindo] = useState(false);
   const [instantaneo, setInstantaneo] = useState<EstadoTela>(estadoRef.current);
   visualRef.current = aoSinalVisual;
 
@@ -57,26 +59,32 @@ export function useGrafoVivo(fonte: FonteSinais, duracaoMs: number, aoSinalVisua
 
   const limpar = useCallback(() => {
     repeticaoRef.current.forEach(clearTimeout);
+    setReproduzindo(false);
     estadoRef.current = { ...estadoInicial(), sistema: estadoRef.current.sistema };
     setInstantaneo(estadoRef.current);
   }, []);
 
-  const repetirLento = useCallback((inicioId: string | null) => {
+  const pararReproducao = useCallback(() => {
     repeticaoRef.current.forEach(clearTimeout);
-    const agenda = agendaRepeticao(
-      estadoRef.current.trilha,
-      inicioId,
-      FATOR_CAMERA_LENTA,
-      INTERVALO_MINIMO_REPETICAO_MS,
-      INTERVALO_MAXIMO_REPETICAO_MS,
-    );
+    repeticaoRef.current = [];
+    estadoRef.current = apagarAcesosFixos(estadoRef.current);
+    setReproduzindo(false);
+  }, []);
+
+  const reproduzir = useCallback((inicioId: string | null, velocidade: Velocidade) => {
+    repeticaoRef.current.forEach(clearTimeout);
+    estadoRef.current = apagarAcesosFixos(estadoRef.current);
+    const passoMs = PASSO_REPRODUCAO_MS[velocidade];
+    const agenda = agendaRepeticao(estadoRef.current.trilha, inicioId, passoMs);
+    if (!agenda.length) return;
+    setReproduzindo(true);
     repeticaoRef.current = agenda.map(({ atrasoMs, sinal }) =>
       setTimeout(() => {
-        estadoRef.current = iluminar(estadoRef.current, sinal, performance.now());
+        estadoRef.current = iluminar(estadoRef.current, sinal, ACESO_ATE_APAGAR);
         visualRef.current(sinal);
       }, atrasoMs),
     );
   }, []);
 
-  return { estadoRef, instantaneo, conexao, pausado, alternarPausa, limpar, repetirLento };
+  return { estadoRef, instantaneo, conexao, pausado, alternarPausa, limpar, reproduzir, pararReproducao, reproduzindo };
 }

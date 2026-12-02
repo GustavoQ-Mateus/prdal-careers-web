@@ -15,7 +15,7 @@ function Numero({ rotulo, children, alerta = false }: { rotulo: string; children
 export function PainelNumeros({ metricas, movimentoReduzido }: Props) {
   const latencias = Object.entries(metricas.latenciaMediaPorServico).sort(([a], [b]) => a.localeCompare(b));
   return (
-    <div className="flex flex-wrap items-center gap-y-2 divide-x divide-slate-800 rounded-lg border border-neutral-800 bg-[#0a0a0a] py-2">
+    <div className="flex flex-wrap items-center gap-y-1 divide-x divide-slate-800 py-1.5">
       <Numero rotulo="req/s">
         <NumeroAnimado valor={metricas.requisicoesPorSegundo} casas={1} movimentoReduzido={movimentoReduzido} />
       </Numero>
