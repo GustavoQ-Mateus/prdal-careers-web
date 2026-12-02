@@ -18,6 +18,8 @@ import { baloesDoNo, mapaVizinhos, montarDadosGrafo, type ArestaGrafo } from './
 import { FORCAS_PADRAO, PainelForcas, type ConfiguracaoTela, type Forcas } from './PainelForcas';
 import { PainelNumeros } from './PainelNumeros';
 import { Trilha } from './Trilha';
+import { PainelAlternavel } from './PainelAlternavel';
+import { Gauge, List, ListTree, SlidersHorizontal } from 'lucide-react';
 import { useGrafoVivo } from './useGrafoVivo';
 import { useMovimentoReduzido } from './useMovimentoReduzido';
 import type { FonteSinais, Sinal } from './sinais.ts';
@@ -65,7 +67,7 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
   const arestasPorChave = useMemo(() => new Map(dados.links.map((aresta) => [aresta.chave, aresta])), [dados]);
   const { largura, altura } = useTamanhoJanela();
   const movimentoReduzido = useMovimentoReduzido();
-  const [modo, setModo] = useState<Modo>('2d');
+  const modo = '2d' as Modo;
   const [configuracao, setConfiguracao] = useState<ConfiguracaoTela>({
     forcas: FORCAS_PADRAO,
     mostrarRotulos: true,
@@ -76,6 +78,7 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
   const grafo2dRef = useRef<Metodos2D<NoGrafo, ArestaGrafo>>();
   const grafo3dRef = useRef<Metodos3D<NoGrafo, ArestaGrafo>>();
   const hoverRef = useRef<string | null>(null);
+  const [inicioRepeticao, setInicioRepeticao] = useState<string | null>(null);
   const caminhoRef = useRef<{ nos: Set<string>; arestas: Set<string> } | null>(null);
   const particulasLivresRef = useRef<ParticulaLivre[]>([]);
   const ultimoCliqueRef = useRef<{ id: string | null; em: number }>({ id: null, em: 0 });
@@ -266,30 +269,18 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
       )}
 
       <header className="pointer-events-none absolute left-4 right-4 top-4 flex items-start gap-4">
-        <div className="pointer-events-auto rounded-lg border border-slate-800 bg-slate-950/85 px-3 py-2">
-          <h1 className="text-sm font-semibold">PRDAL ao vivo</h1>
+        <div className="pointer-events-auto rounded-lg border border-neutral-800 bg-[#0a0a0a] px-3 py-2">
           <p className="text-xs text-slate-400">
             {simulado ? 'Sinais simulados' : rotuloConexao(conexao)}
             {pausado && ' · pausado'}
           </p>
-          <div className="mt-2 flex gap-1" role="group" aria-label="Modo de visualização">
-            {(['2d', '3d'] as Modo[]).map((opcao) => (
-              <button
-                key={opcao}
-                type="button"
-                aria-pressed={modo === opcao}
-                onClick={() => setModo(opcao)}
-                className={`rounded px-2 py-0.5 text-xs uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
-                  modo === opcao ? 'bg-slate-200 text-slate-900' : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
-                }`}
-              >
-                {opcao}
-              </button>
-            ))}
-          </div>
         </div>
-        <div className="pointer-events-auto mx-auto">
-          <PainelNumeros metricas={metricas} movimentoReduzido={movimentoReduzido} />
+        <div className="mx-auto">
+          <PainelAlternavel rotulo="números" icone={Gauge}>
+            <div className="pointer-events-auto">
+              <PainelNumeros metricas={metricas} movimentoReduzido={movimentoReduzido} />
+            </div>
+          </PainelAlternavel>
         </div>
       </header>
 
@@ -299,11 +290,16 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
         </div>
       )}
 
-      <div className="absolute left-4 top-32 max-h-[calc(100vh-10rem)] overflow-y-auto">
-        <PainelForcas configuracao={configuracao} aoMudar={setConfiguracao} />
+      <div className="absolute left-4 top-32 max-h-[calc(100vh-10rem)]">
+        <PainelAlternavel rotulo="forças" icone={SlidersHorizontal}>
+          <div className="max-h-[calc(100vh-12rem)] overflow-y-auto">
+            <PainelForcas configuracao={configuracao} aoMudar={setConfiguracao} />
+          </div>
+        </PainelAlternavel>
       </div>
 
       <div className="absolute bottom-4 right-4 top-32">
+        <PainelAlternavel rotulo="trilha" icone={ListTree} lado="direita">
         <Trilha
           sinais={trilhaVisivel}
           correlacaoSelecionada={correlacao}
@@ -312,13 +308,19 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
           aoPausar={alternarPausa}
           aoLimpar={() => {
             setCorrelacao(null);
+            setInicioRepeticao(null);
             limpar();
           }}
-          aoRepetir={() => repetirLento(correlacao)}
+          aoRepetir={() => repetirLento(inicioRepeticao)}
+          inicioRepeticao={inicioRepeticao}
+          aoMarcarInicio={setInicioRepeticao}
         />
+        </PainelAlternavel>
       </div>
 
-      <ul className="absolute bottom-4 left-4 flex flex-wrap gap-3 rounded-lg border border-slate-800 bg-slate-950/85 px-3 py-2 text-xs" aria-label="Legenda">
+      <div className="absolute bottom-4 left-4 flex flex-col-reverse">
+      <PainelAlternavel rotulo="legenda" icone={List}>
+      <ul className="flex flex-wrap gap-3 rounded-lg border border-neutral-800 bg-[#0a0a0a] px-3 py-2 text-xs" aria-label="Legenda">
         {(Object.keys(CORES_SINAL) as (keyof typeof CORES_SINAL)[]).map((tipo) => (
           <li key={tipo} className="flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: CORES_SINAL[tipo] }} aria-hidden />
@@ -326,6 +328,8 @@ export function TelaGrafo({ fonte, simulado }: { fonte: FonteSinais; simulado: b
           </li>
         ))}
       </ul>
+      </PainelAlternavel>
+      </div>
     </div>
   );
 }

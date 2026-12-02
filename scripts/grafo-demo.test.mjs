@@ -93,18 +93,24 @@ test('filtro por correlacaoId isola os sinais e o caminho da operação', () => 
   assert.equal(caminho.nos.has('web:login'), false);
 });
 
-test('repetição em câmera lenta segue a ordem real e respeita o intervalo mínimo', () => {
-  const trilha = [
-    sinal({ id: '3', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:01.000Z' }),
-    sinal({ id: '1', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:00.000Z' }),
-    sinal({ id: '2', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:00.010Z' }),
-    sinal({ id: 'x', correlacaoId: 'b' }),
-  ];
+const TRILHA_REPETICAO = [
+  sinal({ id: '4', correlacaoId: 'b', ocorridoEm: '2026-12-01T20:01:00.000Z' }),
+  sinal({ id: '3', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:01.000Z' }),
+  sinal({ id: '1', correlacaoId: 'a', ocorridoEm: '2026-12-01T20:00:00.000Z' }),
+  sinal({ id: '2', correlacaoId: 'b', ocorridoEm: '2026-12-01T20:00:00.010Z' }),
+];
 
-  const agenda = agendaRepeticao(trilha, 'a', 3, 400);
+test('repetição sem início marcado toca todos os sinais da trilha em ordem, com intervalo mínimo e máximo', () => {
+  const agenda = agendaRepeticao(TRILHA_REPETICAO, null, 3, 400, 5_000);
 
-  assert.deepEqual(agenda.map((item) => item.sinal.id), ['1', '2', '3']);
-  assert.deepEqual(agenda.map((item) => item.atrasoMs), [0, 400, 3_000]);
+  assert.deepEqual(agenda.map((item) => item.sinal.id), ['1', '2', '3', '4']);
+  assert.deepEqual(agenda.map((item) => item.atrasoMs), [0, 400, 3_370, 8_370]);
+});
+
+test('repetição com início marcado começa naquele sinal e segue até o fim', () => {
+  const agenda = agendaRepeticao(TRILHA_REPETICAO, '2', 3, 400, 5_000);
+
+  assert.deepEqual(agenda.map((item) => item.sinal.id), ['2', '3', '4']);
 });
 
 test('tokens acumulados contam uma chamada à LLM e somam só o incremento na sessão', () => {

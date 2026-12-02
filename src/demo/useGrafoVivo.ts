@@ -3,7 +3,6 @@ import {
   agendaRepeticao,
   aplicarEstadoSistema,
   aplicarSinal,
-  correlacaoMaisRecente,
   estadoInicial,
   iluminar,
   podar,
@@ -14,6 +13,7 @@ import type { Conexao, FonteSinais, Sinal } from './sinais.ts';
 const INTERVALO_PAINEIS_MS = 300;
 const FATOR_CAMERA_LENTA = 3;
 const INTERVALO_MINIMO_REPETICAO_MS = 450;
+const INTERVALO_MAXIMO_REPETICAO_MS = 2_000;
 
 export function useGrafoVivo(fonte: FonteSinais, duracaoMs: number, aoSinalVisual: (sinal: Sinal) => void) {
   const estadoRef = useRef<EstadoTela>(estadoInicial());
@@ -61,11 +61,15 @@ export function useGrafoVivo(fonte: FonteSinais, duracaoMs: number, aoSinalVisua
     setInstantaneo(estadoRef.current);
   }, []);
 
-  const repetirLento = useCallback((correlacaoId: string | null) => {
-    const alvo = correlacaoId ?? correlacaoMaisRecente(estadoRef.current.trilha);
-    if (!alvo) return;
+  const repetirLento = useCallback((inicioId: string | null) => {
     repeticaoRef.current.forEach(clearTimeout);
-    const agenda = agendaRepeticao(estadoRef.current.trilha, alvo, FATOR_CAMERA_LENTA, INTERVALO_MINIMO_REPETICAO_MS);
+    const agenda = agendaRepeticao(
+      estadoRef.current.trilha,
+      inicioId,
+      FATOR_CAMERA_LENTA,
+      INTERVALO_MINIMO_REPETICAO_MS,
+      INTERVALO_MAXIMO_REPETICAO_MS,
+    );
     repeticaoRef.current = agenda.map(({ atrasoMs, sinal }) =>
       setTimeout(() => {
         estadoRef.current = iluminar(estadoRef.current, sinal, performance.now());

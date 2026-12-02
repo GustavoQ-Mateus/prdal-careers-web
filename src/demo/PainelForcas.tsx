@@ -23,7 +23,7 @@ type Props = { configuracao: ConfiguracaoTela; aoMudar: (configuracao: Configura
 export function PainelForcas({ configuracao, aoMudar }: Props) {
   const { forcas } = configuracao;
   return (
-    <details className="w-64 rounded-lg border border-slate-800 bg-slate-950/90 text-sm text-slate-200" open>
+    <details className="w-64 rounded-lg border border-neutral-800 bg-[#0a0a0a] text-sm text-slate-200" open>
       <summary className="cursor-pointer select-none px-3 py-2 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
         Forças e exibição
       </summary>

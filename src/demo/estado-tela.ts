@@ -123,19 +123,22 @@ export function filtrarTrilha(trilha: Sinal[], correlacaoId: string | null): Sin
 
 export function agendaRepeticao(
   trilha: Sinal[],
-  correlacaoId: string,
+  inicioId: string | null,
   fatorLentidao: number,
   intervaloMinimoMs: number,
+  intervaloMaximoMs: number,
 ): { atrasoMs: number; sinal: Sinal }[] {
-  const sinais = trilha
-    .filter((sinal) => sinal.correlacaoId === correlacaoId)
-    .sort((a, b) => Date.parse(a.ocorridoEm) - Date.parse(b.ocorridoEm));
-  if (!sinais.length) return [];
-  const inicio = Date.parse(sinais[0].ocorridoEm);
-  let anterior = -intervaloMinimoMs;
-  return sinais.map((sinal) => {
-    const atrasoMs = Math.max((Date.parse(sinal.ocorridoEm) - inicio) * fatorLentidao, anterior + intervaloMinimoMs);
-    anterior = atrasoMs;
+  const unicos = new Map<string, Sinal>();
+  for (const sinal of trilha) if (!unicos.has(sinal.id)) unicos.set(sinal.id, sinal);
+  const ordenados = [...unicos.values()].sort((a, b) => Date.parse(a.ocorridoEm) - Date.parse(b.ocorridoEm));
+  const posicaoInicio = inicioId ? ordenados.findIndex((sinal) => sinal.id === inicioId) : 0;
+  const sinais = ordenados.slice(Math.max(posicaoInicio, 0));
+  let atrasoMs = 0;
+  return sinais.map((sinal, indice) => {
+    if (indice > 0) {
+      const intervaloReal = (Date.parse(sinal.ocorridoEm) - Date.parse(sinais[indice - 1].ocorridoEm)) * fatorLentidao;
+      atrasoMs += Math.min(Math.max(intervaloReal, intervaloMinimoMs), intervaloMaximoMs);
+    }
     return { atrasoMs, sinal };
   });
 }
